@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Dashboard - Secure Locker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      --hover-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 2rem 0;
+    }
+    
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    
+    .dashboard-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .dashboard-card:hover {
+      box-shadow: var(--hover-shadow);
+    }
+    
+    .header-section {
+      background: var(--primary-gradient);
+      padding: 2rem 2.5rem;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    
+    .welcome-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .welcome-section .user-icon {
+      font-size: 2.5rem;
+      animation: wave 2s ease-in-out infinite;
+    }
+    
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(20deg); }
+      75% { transform: rotate(-20deg); }
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    
+    .header-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      font-size: 0.95rem;
+    }
+    
+    .header-btn.primary {
+      background: white;
+      color: #667eea;
+      border-color: white;
+    }
+    
+    .header-btn.primary:hover {
+      background: transparent;
+      color: white;
+      border-color: white;
+      transform: translateY(-2px);
+    }
+    
+    .header-btn.outline {
+      background: transparent;
+      color: white;
+      border-color: rgba(255,255,255,0.5);
+    }
+    
+    .header-btn.outline:hover {
+      background: rgba(255,255,255,0.2);
+      border-color: white;
+      transform: translateY(-2px);
+    }
+    
+    .header-btn.danger {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      border: none;
+    }
+    
+    .header-btn.danger:hover {
+      background: linear-gradient(135deg, #ee5a6f 0%, #ff6b6b 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+    
+    .content-section {
+      padding: 2.5rem;
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #667eea;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .files-count {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.5rem 1.25rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .files-table {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    
+    .files-table table {
+      margin: 0;
+    }
+    
+    .files-table thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .files-table thead th {
+      border: none;
+      padding: 1.25rem 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .files-table tbody tr {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .files-table tbody tr:hover {
+      background: linear-gradient(90deg, #f8f9ff 0%, #fff 100%);
+      transform: scale(1.01);
+    }
+    
+    .files-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    .files-table tbody td {
+      padding: 1.25rem 1.5rem;
+      vertical-align: middle;
+    }
+    
+    .file-name {
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .file-name .file-icon {
+      color: #667eea;
+      font-size: 1.5rem;
+    }
+    
+    .timestamp {
+      color: #666;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .timestamp i {
+      color: #999;
+    }
+    
+    .download-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    
+    .download-btn:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 16px;
+      margin-top: 1rem;
+    }
+    
+    .empty-state .icon {
+      font-size: 5rem;
+      color: #667eea;
+      margin-bottom: 1.5rem;
+      opacity: 0.6;
+    }
+    
+    .empty-state h3 {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .empty-state .upload-link {
+      background: var(--primary-gradient);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .empty-state .upload-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    
+    .divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #667eea, transparent);
+      margin: 2rem 0;
+      border: none;
+    }
+    
+    @media (max-width: 992px) {
+      .header-section {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .action-buttons {
+        width: 100%;
+      }
+      
+      .header-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .welcome-section h1 {
+        font-size: 1.5rem;
+      }
+      
+      .content-section {
+        padding: 1.5rem;
+      }
+      
+      .files-table thead th,
+      .files-table tbody td {
+        padding: 1rem;
+        font-size: 0.9rem;
+      }
+      
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+      
+      .header-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-container">
+    <div class="dashboard-card">
+      
+      <!-- Header Section -->
+      <div class="header-section">
+        <div class="welcome-section">
+          <h1>
+            Welcome, {{ user.username }}
+          </h1>
+        </div>
+        
+        <div class="action-buttons">
+          <a href="{{ url_for('upload_page') }}" class="header-btn primary">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Upload File
+          </a>
+          <a href="{{ url_for('records') }}" class="header-btn outline">
+            <i class="fas fa-list-alt"></i>
+            Records
+          </a>
+          <a href="{{ url_for('verify') }}" class="header-btn outline">
+            <i class="fas fa-shield-alt"></i>
+            Verify
+          </a>
+          <a href="{{ url_for('logout') }}" class="header-btn danger">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+          </a>
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="content-section">
+        
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-folder-open"></i>
+            Your Files
+          </h2>
+          {% if files %}
+          <span class="files-count">
+            <i class="fas fa-file"></i>
+            {{ files|length }} Files
+          </span>
+          {% endif %}
+        </div>
+
+        {% if files %}
+        <div class="files-table">
+          <table class="table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-file-alt"></i> File Name</th>
+                <th><i class="fas fa-clock"></i> Uploaded</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in files %}
+              <tr>
+                <td>
+                  <div class="file-name">
+                    <i class="fas fa-file-alt file-icon"></i>
+                    <span>{{ f.filename }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="timestamp">
+                    <i class="fas fa-calendar-alt"></i>
+                    {{ f.timestamp }}
+                  </div>
+                </td>
+                <td>
+                  <a href="{{ url_for('download', file_id=f.file_id) }}" class="download-btn">
+                    <i class="fas fa-download"></i>
+                    Download
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="icon">📁</div>
+          <h3>No Files Yet</h3>
+          <p>You haven't uploaded any files yet. Start by uploading your first file!</p>
+          <a href="{{ url_for('upload_page') }}" class="upload-link">
+            <i class="fas fa-cloud-upload-alt"></i>
+            Upload Your First File
+          </a>
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

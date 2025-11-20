@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure Files - Secure Locker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --azure-gradient: linear-gradient(135deg, #0078d4 0%, #00bcf2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      --hover-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 2rem 0;
+    }
+    
+    .main-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+    
+    .page-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-section {
+      background: var(--azure-gradient);
+      padding: 2.5rem 2.5rem 2rem 2.5rem;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .header-icon {
+      font-size: 3rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .header-title h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    
+    .header-title p {
+      margin: 0.5rem 0 0 0;
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 0.75rem 1.75rem;
+      border-radius: 12px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+    
+    .back-btn:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: rgba(255,255,255,0.5);
+      color: white;
+      transform: translateX(-5px);
+    }
+    
+    .content-section {
+      padding: 2.5rem;
+    }
+    
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .stat-card {
+      flex: 1;
+      min-width: 200px;
+      background: var(--azure-gradient);
+      padding: 1.5rem;
+      border-radius: 16px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 120, 212, 0.3);
+    }
+    
+    .stat-card .icon {
+      font-size: 2.5rem;
+      opacity: 0.9;
+    }
+    
+    .stat-card .info .label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 0.25rem;
+    }
+    
+    .stat-card .info .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    
+    .table-container {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    
+    .azure-table {
+      margin: 0;
+      width: 100%;
+    }
+    
+    .azure-table thead {
+      background: var(--azure-gradient);
+      color: white;
+    }
+    
+    .azure-table thead th {
+      border: none;
+      padding: 1.25rem 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    
+    .azure-table tbody tr {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .azure-table tbody tr:hover {
+      background: linear-gradient(90deg, #f0f8ff 0%, #fff 100%);
+      transform: scale(1.005);
+    }
+    
+    .azure-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    .azure-table tbody td {
+      padding: 1.25rem 1.5rem;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    
+    .blob-path {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #495057;
+      background: #f8f9fa;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    
+    .file-name {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .file-icon {
+      color: #0078d4;
+      font-size: 1.5rem;
+    }
+    
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    .timestamp {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #666;
+      font-size: 0.9rem;
+    }
+    
+    .timestamp i {
+      color: #999;
+    }
+    
+    .file-size {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #e9ecef;
+      color: #495057;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .download-btn {
+      background: var(--success-gradient);
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    
+    .download-btn:hover {
+      background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+      color: white;
+    }
+    
+    .no-access {
+      color: #dc3545;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 16px;
+    }
+    
+    .empty-state .icon {
+      font-size: 5rem;
+      color: #0078d4;
+      margin-bottom: 1.5rem;
+      opacity: 0.6;
+    }
+    
+    .empty-state h3 {
+      color: #0078d4;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+    
+    @media (max-width: 992px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .back-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .stats-bar {
+        flex-direction: column;
+      }
+      
+      .table-container {
+        overflow-x: auto;
+      }
+      
+      .azure-table {
+        min-width: 1000px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header-section {
+        padding: 2rem 1.5rem 1.5rem 1.5rem;
+      }
+      
+      .header-title h1 {
+        font-size: 1.5rem;
+      }
+      
+      .header-icon {
+        font-size: 2.5rem;
+      }
+      
+      .content-section {
+        padding: 1.5rem;
+      }
+      
+      .azure-table thead th,
+      .azure-table tbody td {
+        padding: 1rem;
+        font-size: 0.85rem;
+      }
+      
+      .blob-path {
+        max-width: 150px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-container">
+    <div class="page-card">
+      
+      <!-- Header Section -->
+      <div class="header-section">
+        <div class="header-content">
+          <div class="header-title">
+            <span class="header-icon">☁️</span>
+            <div>
+              <h1>Azure Cloud Storage</h1>
+              <p>View and manage files stored in Azure Blob Storage</p>
+            </div>
+          </div>
+          <a href="{{ url_for('dashboard') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Content Section -->
+      <div class="content-section">
+        
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+          <div class="stat-card">
+            <span class="icon">📊</span>
+            <div class="info">
+              <div class="label">Total Files</div>
+              <div class="value">{{ files|length }}</div>
+            </div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+            <span class="icon">🔒</span>
+            <div class="info">
+              <div class="label">Encrypted Files</div>
+              <div class="value">{{ files|length }}</div>
+            </div>
+          </div>
+          <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <span class="icon">☁️</span>
+            <div class="info">
+              <div class="label">Cloud Status</div>
+              <div class="value">Active</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        {% if files %}
+        <div class="table-container">
+          <table class="azure-table table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-folder"></i> Blob Path</th>
+                <th><i class="fas fa-file-alt"></i> File Name</th>
+                <th><i class="fas fa-user"></i> Uploaded By</th>
+                <th><i class="fas fa-clock"></i> Uploaded On</th>
+                <th><i class="fas fa-hdd"></i> Size</th>
+                <th><i class="fas fa-download"></i> Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in files %}
+              <tr>
+                <td>
+                  <span class="blob-path" title="{{ f.blob_name }}">{{ f.blob_name }}</span>
+                </td>
+                <td>
+                  <div class="file-name">
+                    <i class="fas fa-file-alt file-icon"></i>
+                    <span>{{ f.original_name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="user-badge">
+                    <i class="fas fa-user-circle"></i>
+                    {{ f.uploaded_by }}
+                  </span>
+                </td>
+                <td>
+                  <div class="timestamp">
+                    <i class="fas fa-calendar-alt"></i>
+                    {{ f.timestamp }}
+                  </div>
+                </td>
+                <td>
+                  <span class="file-size">
+                    <i class="fas fa-database"></i>
+                    {{ f.size }} bytes
+                  </span>
+                </td>
+                <td>
+                  {% if f.url %}
+                    <a href="{{ f.url }}" class="download-btn" target="_blank">
+                      <i class="fas fa-cloud-download-alt"></i>
+                      Download
+                    </a>
+                  {% else %}
+                    <span class="no-access">
+                      <i class="fas fa-lock"></i>
+                      No Access
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="icon">☁️</div>
+          <h3>No Files in Azure Storage</h3>
+          <p>There are no files stored in Azure Blob Storage yet.</p>
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

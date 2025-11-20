@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload File - Secure Locker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      --hover-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    
+    .upload-container {
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .upload-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-section {
+      background: var(--primary-gradient);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .header-section .icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .header-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header-section p {
+      margin: 0.5rem 0 0 0;
+      opacity: 0.9;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .content-section {
+      padding: 2.5rem;
+    }
+    
+    .upload-zone {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border: 3px dashed #667eea;
+      border-radius: 16px;
+      padding: 3.5rem 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    
+    .upload-zone:hover {
+      background: linear-gradient(135deg, #e8ecf7 0%, #b8c5de 100%);
+      border-color: #764ba2;
+      transform: scale(1.02);
+    }
+    
+    .upload-zone .upload-icon {
+      font-size: 4rem;
+      color: #667eea;
+      margin-bottom: 1.25rem;
+      display: block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    
+    .upload-zone h3 {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      font-size: 1.4rem;
+    }
+    
+    .upload-zone p {
+      color: #666;
+      margin: 0;
+      font-size: 1rem;
+    }
+    
+    .upload-zone input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    
+    .file-selected {
+      background: var(--success-gradient);
+      color: white;
+      padding: 1.25rem 1.75rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      animation: slideDown 0.3s ease;
+      box-shadow: 0 5px 20px rgba(17, 153, 142, 0.3);
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .file-selected i {
+      font-size: 1.75rem;
+    }
+    
+    .file-selected .file-info {
+      flex: 1;
+      text-align: left;
+    }
+    
+    .file-selected .file-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    
+    .file-selected .file-size {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .security-features {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf7 100%);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .security-features h4 {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.2rem;
+    }
+    
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: white;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .feature-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .feature-item i {
+      color: #667eea;
+      font-size: 1.5rem;
+    }
+    
+    .feature-item span {
+      color: #495057;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .btn-custom {
+      flex: 1;
+      padding: 1.25rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-custom::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-custom:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-custom span {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn-custom i {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn-custom.primary {
+      background: var(--primary-gradient);
+      color: white;
+    }
+    
+    .btn-custom.primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    
+    .btn-custom.secondary {
+      background: #e9ecef;
+      color: #495057;
+    }
+    
+    .btn-custom.secondary:hover {
+      background: #dee2e6;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      color: #495057;
+    }
+    
+    .divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #667eea, transparent);
+      margin: 2rem 0;
+      border: none;
+    }
+    
+    @media (max-width: 768px) {
+      .header-section {
+        padding: 2rem 1.5rem;
+      }
+      
+      .header-section h1 {
+        font-size: 1.5rem;
+      }
+      
+      .header-section .icon {
+        font-size: 3rem;
+      }
+      
+      .content-section {
+        padding: 1.5rem;
+      }
+      
+      .upload-zone {
+        padding: 2.5rem 1rem;
+      }
+      
+      .upload-zone .upload-icon {
+        font-size: 3rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .feature-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="upload-container">
+    <div class="upload-card">
+      
+      <!-- Header Section -->
+      <div class="header-section">
+        <span class="icon">📤</span>
+        <h1>Upload Secure File</h1>
+        <p>Your files are encrypted and securely stored using blockchain technology</p>
+      </div>
+
+      <!-- Content Section -->
+      <div class="content-section">
+        
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+          
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="uploadZone">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <h3>Drop Your File Here</h3>
+            <p>or click to browse from your device</p>
+            <input type="file" name="file" required id="fileInput">
+          </div>
+
+          <!-- File Selected Display -->
+          <div class="file-selected" id="fileSelected">
+            <i class="fas fa-file-check"></i>
+            <div class="file-info">
+              <span class="file-name" id="fileName"></span>
+              <span class="file-size" id="fileSize"></span>
+            </div>
+            <i class="fas fa-check-circle"></i>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Security Features -->
+          <div class="security-features">
+            <h4>
+              <i class="fas fa-shield-alt"></i>
+              Security Features
+            </h4>
+            <div class="feature-list">
+              <div class="feature-item">
+                <i class="fas fa-lock"></i>
+                <span>End-to-End Encryption</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-cube"></i>
+                <span>Blockchain Verified</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-share-alt"></i>
+                <span>Secret Sharing</span>
+              </div>
+              <div class="feature-item">
+                <i class="fas fa-fingerprint"></i>
+                <span>Hash Integrity</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button type="submit" class="btn-custom primary">
+              <i class="fas fa-upload"></i>
+              <span>Upload (Encrypted & Store Shares)</span>
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn-custom secondary">
+              <i class="fas fa-arrow-left"></i>
+              <span>Back to Dashboard</span>
+            </a>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // File input handler
+    const fileInput = document.getElementById('fileInput');
+    const fileSelected = document.getElementById('fileSelected');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const uploadZone = document.getElementById('uploadZone');
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    fileInput.addEventListener('change', function(e) {
+      if (this.files && this.files[0]) {
+        const file = this.files[0];
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileSelected.style.display = 'flex';
+        uploadZone.style.borderColor = '#38ef7d';
+        uploadZone.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+      }
+    });
+
+    // Drag and drop functionality
+    uploadZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#764ba2';
+      this.style.transform = 'scale(1.02)';
+    });
+
+    uploadZone.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#667eea';
+      this.style.transform = 'scale(1)';
+    });
+
+    uploadZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#667eea';
+      this.style.transform = 'scale(1)';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        fileInput.files = files;
+        const file = files[0];
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileSelected.style.display = 'flex';
+        uploadZone.style.borderColor = '#38ef7d';
+        uploadZone.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+      }
+    });
+  </script>
+</body>
+</html>

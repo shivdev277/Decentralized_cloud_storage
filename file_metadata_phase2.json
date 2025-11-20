@@ -1,0 +1,39 @@
+{
+  "file_id": "8ca2272cc67e06d8",
+  "merkle_root": "d7c32f31e7609a6d5b409ce8fd7912292de27e284876650bec30bca50c57dc3f59fceed45d6c5ea6bbef14f579d9d5437f7f0d57ef9f0cfd8ba71b17e71944cf",
+  "file_hash": "8ca2272cc67e06d8e3e9bb8f7b9ec484da79066536950fdbd1780d2373aa869af9c6d24d2eaa5fa17567e452374c729b07473e7dd1fd3e37d5521315ebec73c1",
+  "chunks": {
+    "chunk_0": {
+      "provider": "LOCAL-AWS",
+      "path": "local_uploads\\8ca2272cc67e06d8_chunk0.bin",
+      "sha512": "2c76e564d750cd14884b9444f55d63d13ba0ddce5a37200eb1cdf31177869bca9d2a0f219ba6d690828b8c552d7cde5de19f26f581693e8206abbf6e83787ffc"
+    },
+    "chunk_1": {
+      "provider": "LOCAL-GCP",
+      "path": "local_uploads\\8ca2272cc67e06d8_chunk1.bin",
+      "sha512": "4f18feb18cea3aeda88180fe85ef10f2af7a74b57d2b0122366aea969ed5f53a735b79a3499c282d029d5fd297d4d7da8dfa431189acb7b46664453b86c0c7e4"
+    },
+    "chunk_2": {
+      "provider": "LOCAL-AZURE",
+      "path": "local_uploads\\8ca2272cc67e06d8_chunk2.bin",
+      "sha512": "78b3d4fd02bcbf2e31ba98ac23dcd4336c3779dee9bfd8bc74ad2214e52075479ca0a2db71122655ccd92058ba0840941778e1fc0598409caf8e271f4acf5d01"
+    }
+  },
+  "shares": {
+    "share_1": {
+      "provider": "LOCAL-AWS",
+      "path": "local_uploads\\8ca2272cc67e06d8_share1.key",
+      "sha512": "4c8412562105bd3341ae36777e58bce9994b468bc9549d52686fe4583e4dca1b9999759d1aea4323d221db337a0e80c9f1025ddb31667a2773f88768b5b5f4e3"
+    },
+    "share_2": {
+      "provider": "LOCAL-GCP",
+      "path": "local_uploads\\8ca2272cc67e06d8_share2.key",
+      "sha512": "17cfe1cb250eb7e75ef7c71a19f9876e05746afff66eaf776b3ac4bb06400707d94af52aaafd9a1a78ed47f3adad2fc2c578581e0f214484e46ea99be754266a"
+    },
+    "share_3": {
+      "provider": "LOCAL-AZURE",
+      "path": "local_uploads\\8ca2272cc67e06d8_share3.key",
+      "sha512": "86170ec3292636fec2884719de9309dd98a4d9ab73c7502751600cb3dcf4c8e69b2fcf5f01f02ae7e1c3e2baaf7ac95eb9945e7f876e2971731f8089464186b5"
+    }
+  }
+}

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Secure Locker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --card-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      --hover-shadow: 0 25px 70px rgba(0,0,0,0.2);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+      50% { transform: scale(1.2) rotate(180deg); opacity: 0.6; }
+    }
+    
+    .login-container {
+      max-width: 480px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      animation: slideUp 0.6s ease;
+      transition: all 0.3s ease;
+    }
+    
+    .login-card:hover {
+      box-shadow: var(--hover-shadow);
+      transform: translateY(-5px);
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-section {
+      background: var(--primary-gradient);
+      padding: 3rem 2rem 2.5rem 2rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+      animation: rotate 10s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .logo-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .header-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header-section p {
+      margin: 0;
+      opacity: 0.95;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .form-section {
+      padding: 2.5rem;
+    }
+    
+    .alert {
+      border-radius: 12px;
+      border: none;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: slideDown 0.4s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .alert-info {
+      background: linear-gradient(135deg, #e0f7ff 0%, #d4e7ff 100%);
+      color: #0056b3;
+    }
+    
+    .alert::before {
+      content: '📢';
+      font-size: 1.5rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.75rem;
+    }
+    
+    .form-group label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .form-group label i {
+      color: #667eea;
+      font-size: 1.1rem;
+    }
+    
+    .input-wrapper {
+      position: relative;
+    }
+    
+    .input-wrapper input {
+      width: 100%;
+      padding: 1rem 1rem 1rem 3rem;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+    
+    .input-wrapper input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .input-wrapper .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #667eea;
+      font-size: 1.2rem;
+    }
+    
+    .input-wrapper input:focus + .input-icon {
+      color: #764ba2;
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #6c757d;
+      cursor: pointer;
+      padding: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .toggle-password:hover {
+      color: #667eea;
+    }
+    
+    .btn-login {
+      width: 100%;
+      padding: 1.25rem;
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+    
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn-login:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+    
+    .btn-login:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-login span,
+    .btn-login i {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 2rem 0 1.5rem 0;
+      color: #6c757d;
+      font-size: 0.9rem;
+    }
+    
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    .divider span {
+      padding: 0 1rem;
+    }
+    
+    .register-link {
+      text-align: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf7 100%);
+      border-radius: 12px;
+    }
+    
+    .register-link p {
+      margin: 0;
+      color: #495057;
+      font-size: 0.95rem;
+    }
+    
+    .register-link a {
+      color: #667eea;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .register-link a:hover {
+      color: #764ba2;
+      gap: 0.75rem;
+    }
+    
+    .security-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      border-radius: 10px;
+      color: #2e7d32;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    
+    .security-badge i {
+      font-size: 1.2rem;
+    }
+    
+    @media (max-width: 576px) {
+      .header-section {
+        padding: 2.5rem 1.5rem 2rem 1.5rem;
+      }
+      
+      .header-section h1 {
+        font-size: 1.75rem;
+      }
+      
+      .logo-icon {
+        font-size: 3rem;
+      }
+      
+      .form-section {
+        padding: 2rem 1.5rem;
+      }
+      
+      .input-wrapper input {
+        padding: 0.9rem 0.9rem 0.9rem 2.75rem;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      
+      <!-- Header Section -->
+      <div class="header-section">
+        <span class="logo-icon">🔐</span>
+        <h1>Secure Locker</h1>
+        <p>Sign in to access your encrypted files</p>
+      </div>
+
+      <!-- Form Section -->
+      <div class="form-section">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for cat, msg in messages %}
+              <div class="alert alert-info">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="post">
+          
+          <!-- Username Field -->
+          <div class="form-group">
+            <label>
+              <i class="fas fa-user"></i>
+              Username
+            </label>
+            <div class="input-wrapper">
+              <input name="username" type="text" required autocomplete="username" placeholder="Enter your username">
+              <i class="fas fa-user input-icon"></i>
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group">
+            <label>
+              <i class="fas fa-lock"></i>
+              Password
+            </label>
+            <div class="input-wrapper">
+              <input name="password" type="password" id="passwordInput" required autocomplete="current-password" placeholder="Enter your password">
+              <i class="fas fa-lock input-icon"></i>
+              <button type="button" class="toggle-password" id="togglePassword">
+                <i class="fas fa-eye" id="toggleIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Security Badge -->
+          <div class="security-badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>256-bit Encryption • Blockchain Verified</span>
+          </div>
+
+          <!-- Login Button -->
+          <button type="submit" class="btn-login">
+            <i class="fas fa-sign-in-alt"></i>
+            <span>Login</span>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="divider">
+          <span>New to Secure Locker?</span>
+        </div>
+
+        <!-- Register Link -->
+        <div class="register-link">
+          <p>
+            <a href="{{ url_for('register') }}">
+              <span>Create a new account</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Password toggle functionality
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('passwordInput');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    if (togglePassword) {
+      togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        if (type === 'text') {
+          toggleIcon.classList.remove('fa-eye');
+          toggleIcon.classList.add('fa-eye-slash');
+        } else {
+          toggleIcon.classList.remove('fa-eye-slash');
+          toggleIcon.classList.add('fa-eye');
+        }
+      });
+    }
+
+    // Input animations
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'scale(1.02)';
+      });
+      
+      input.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'scale(1)';
+      });
+    });
+  </script>
+</body>
+</html>

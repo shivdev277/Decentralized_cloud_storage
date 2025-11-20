@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify File - Secure Locker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      --hover-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    
+    .verify-container {
+      max-width: 800px;
+      width: 100%;
+    }
+    
+    .verify-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header-section {
+      background: var(--primary-gradient);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .header-section .icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .header-section h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header-section p {
+      margin: 0.5rem 0 0 0;
+      opacity: 0.9;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .content-section {
+      padding: 2.5rem;
+    }
+    
+    .upload-zone {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border: 3px dashed #667eea;
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    
+    .upload-zone:hover {
+      background: linear-gradient(135deg, #e8ecf7 0%, #b8c5de 100%);
+      border-color: #764ba2;
+      transform: scale(1.02);
+    }
+    
+    .upload-zone .upload-icon {
+      font-size: 3.5rem;
+      color: #667eea;
+      margin-bottom: 1rem;
+      display: block;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .upload-zone h3 {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1.3rem;
+    }
+    
+    .upload-zone p {
+      color: #666;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    
+    .upload-zone input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    
+    .file-selected {
+      background: var(--success-gradient);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .file-selected i {
+      font-size: 1.5rem;
+    }
+    
+    .file-selected .file-name {
+      font-weight: 600;
+      flex: 1;
+      text-align: left;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .btn-custom {
+      flex: 1;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    
+    .btn-custom.primary {
+      background: var(--primary-gradient);
+      color: white;
+    }
+    
+    .btn-custom.primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+      color: white;
+    }
+    
+    .btn-custom.secondary {
+      background: #e9ecef;
+      color: #495057;
+    }
+    
+    .btn-custom.secondary:hover {
+      background: #dee2e6;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      color: #495057;
+    }
+    
+    .result-section {
+      margin-top: 2rem;
+      animation: slideUp 0.5s ease;
+    }
+    
+    .result-card {
+      background: linear-gradient(135deg, #e8f4f8 0%, #d4e7f7 100%);
+      border-left: 5px solid #4facfe;
+      border-radius: 16px;
+      padding: 2rem;
+    }
+    
+    .result-card .result-icon {
+      font-size: 3rem;
+      color: #4facfe;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    
+    .result-card .result-message {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 1.5rem;
+    }
+    
+    .hash-display {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .hash-display .label {
+      font-weight: 700;
+      color: #667eea;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .hash-display .hash-value {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #495057;
+      word-break: break-all;
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+    }
+    
+    .divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #667eea, transparent);
+      margin: 2rem 0;
+      border: none;
+    }
+    
+    @media (max-width: 768px) {
+      .header-section {
+        padding: 2rem 1.5rem;
+      }
+      
+      .header-section h1 {
+        font-size: 1.5rem;
+      }
+      
+      .header-section .icon {
+        font-size: 3rem;
+      }
+      
+      .content-section {
+        padding: 1.5rem;
+      }
+      
+      .upload-zone {
+        padding: 2rem 1rem;
+      }
+      
+      .upload-zone .upload-icon {
+        font-size: 2.5rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .hash-display .hash-value {
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="verify-container">
+    <div class="verify-card">
+      
+      <!-- Header Section -->
+      <div class="header-section">
+        <span class="icon">🔍</span>
+        <h1>Verify File Against Blockchain</h1>
+        <p>Upload a file to verify its authenticity and integrity</p>
+      </div>
+
+      <!-- Content Section -->
+      <div class="content-section">
+        
+        <form method="post" enctype="multipart/form-data" id="verifyForm">
+          
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="uploadZone">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <h3>Choose a File to Verify</h3>
+            <p>Click here or drag and drop your file</p>
+            <input type="text" name="filename" class="form-control" placeholder="Enter exact filename (e.g. report.pdf)" required>
+          </div>
+
+          <!-- File Selected Display -->
+          <div class="file-selected" id="fileSelected">
+            <i class="fas fa-file-check"></i>
+            <span class="file-name" id="fileName"></span>
+            <i class="fas fa-check-circle"></i>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button type="submit" class="btn-custom primary">
+              <i class="fas fa-shield-alt"></i>
+              Verify File
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn-custom secondary">
+              <i class="fas fa-arrow-left"></i>
+              Back to Dashboard
+            </a>
+          </div>
+
+        </form>
+
+        <!-- Result Section -->
+        {% if result %}
+        <hr class="divider">
+        <div class="result-section">
+          <div class="result-card">
+            <i class="fas fa-info-circle result-icon"></i>
+            <p class="result-message">{{ result }}</p>
+            
+            <div class="hash-display">
+              <div class="label">
+                <i class="fas fa-fingerprint"></i>
+                Computed SHA-512 Hash
+              </div>
+              <div class="hash-value">{{ computed_hash }}</div>
+            </div>
+
+            <div class="hash-display">
+              <div class="label">
+                <i class="fas fa-cube"></i>
+                Stored Merkle Root
+              </div>
+              <div class="hash-value">{{ stored_merkle }}</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // File input handler
+    const fileInput = document.getElementById('fileInput');
+    const fileSelected = document.getElementById('fileSelected');
+    const fileName = document.getElementById('fileName');
+    const uploadZone = document.getElementById('uploadZone');
+
+    fileInput.addEventListener('change', function(e) {
+      if (this.files && this.files[0]) {
+        fileName.textContent = this.files[0].name;
+        fileSelected.style.display = 'flex';
+        uploadZone.style.borderColor = '#38ef7d';
+        uploadZone.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+      }
+    });
+
+    // Drag and drop functionality
+    uploadZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#764ba2';
+      this.style.transform = 'scale(1.02)';
+    });
+
+    uploadZone.addEventListener('dragleave', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#667eea';
+      this.style.transform = 'scale(1)';
+    });
+
+    uploadZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.style.borderColor = '#667eea';
+      this.style.transform = 'scale(1)';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        fileInput.files = files;
+        fileName.textContent = files[0].name;
+        fileSelected.style.display = 'flex';
+        uploadZone.style.borderColor = '#38ef7d';
+        uploadZone.style.background = 'linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)';
+      }
+    });
+  </script>
+</body>
+</html>

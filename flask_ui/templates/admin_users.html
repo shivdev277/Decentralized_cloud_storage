@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Users</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      --hover-shadow: 0 15px 50px rgba(0,0,0,0.15);
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    
+    .header-section {
+      background: var(--primary-gradient);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+      color: white;
+    }
+    
+    .header-section h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .header-section .subtitle {
+      opacity: 0.9;
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .content-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+    
+    .content-card:hover {
+      box-shadow: var(--hover-shadow);
+      transform: translateY(-2px);
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .back-btn:hover {
+      background: rgba(255,255,255,0.3);
+      border-color: rgba(255,255,255,0.5);
+      color: white;
+      transform: translateX(-5px);
+    }
+    
+    .users-table {
+      margin-top: 1.5rem;
+    }
+    
+    .users-table thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .users-table thead th {
+      border: none;
+      padding: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    
+    .users-table thead th:first-child {
+      border-top-left-radius: 10px;
+    }
+    
+    .users-table thead th:last-child {
+      border-top-right-radius: 10px;
+    }
+    
+    .users-table tbody tr {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .users-table tbody tr:hover {
+      background: #f8f9ff;
+      transform: scale(1.01);
+    }
+    
+    .users-table tbody td {
+      padding: 1.2rem 1rem;
+      vertical-align: middle;
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    
+    .role-badge.admin {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+    
+    .role-badge.user {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+    
+    .action-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.3s ease;
+      border: none;
+      margin-right: 0.5rem;
+    }
+    
+    .action-btn.promote {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      color: #555;
+    }
+    
+    .action-btn.promote:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(168, 237, 234, 0.4);
+      color: #333;
+    }
+    
+    .action-btn.delete {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+    }
+    
+    .action-btn.delete:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+      color: white;
+    }
+    
+    .stats-badge {
+      display: inline-block;
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+      .header-section h1 {
+        font-size: 1.5rem;
+      }
+      
+      .users-table {
+        font-size: 0.9rem;
+      }
+      
+      .action-btn {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="header-section">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <h1>
+            <i class="fas fa-users-cog"></i>
+            User Management
+          </h1>
+          <p class="subtitle mb-0">Manage user accounts, roles, and permissions</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+          <i class="fas fa-arrow-left"></i>
+          Back to Dashboard
+        </a>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0" style="color: #667eea; font-weight: 600;">
+          <i class="fas fa-list"></i> All Users
+        </h5>
+        <span class="stats-badge">
+          <i class="fas fa-users"></i> {{ users|length }} Total Users
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table users-table">
+          <thead>
+            <tr>
+              <th><i class="fas fa-user"></i> Username</th>
+              <th><i class="fas fa-shield-alt"></i> Role</th>
+              <th><i class="fas fa-cog"></i> Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>
+                <strong>{{ u.username }}</strong>
+              </td>
+              <td>
+                <span class="role-badge {{ u.role }}">
+                  {% if u.role == 'admin' %}
+                    <i class="fas fa-crown"></i>
+                  {% else %}
+                    <i class="fas fa-user"></i>
+                  {% endif %}
+                  {{ u.role }}
+                </span>
+              </td>
+              <td>
+                {% if u.role != 'admin' %}
+                <a href="{{ url_for('make_admin', user_id=u.id) }}" class="action-btn promote">
+                  <i class="fas fa-arrow-up"></i>
+                  Make Admin
+                </a>
+                {% endif %}
+                <a href="{{ url_for('delete_user', user_id=u.id) }}" class="action-btn delete">
+                  <i class="fas fa-trash-alt"></i>
+                  Delete
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
